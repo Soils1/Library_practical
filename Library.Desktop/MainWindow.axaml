@@ -1,0 +1,98 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Library.Desktop.MainWindow"
+        Title="Библиотека"
+        Width="1050"
+        Height="700"
+        MinWidth="900"
+        MinHeight="600"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="10" RowDefinitions="*,Auto">
+        <TabControl>
+            <TabItem Header="Книги">
+                <Grid Margin="8" RowDefinitions="Auto,*">
+                    <StackPanel Spacing="4">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBox x:Name="BookTitleBox" Width="200" PlaceholderText="Название" />
+                            <TextBlock Text="Жанр:" VerticalAlignment="Center" />
+                            <ComboBox x:Name="BookGenreBox" Width="120" />
+                            <TextBlock Text="Издательство:" VerticalAlignment="Center" />
+                            <ComboBox x:Name="BookPublisherBox" Width="120" />
+                            <TextBox x:Name="BookYearBox" Width="60" PlaceholderText="Год" />
+                            <TextBox x:Name="BookCopiesBox" Width="60" PlaceholderText="Экз." />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="Авторы:" VerticalAlignment="Center" />
+                            <ListBox x:Name="BookAuthorsList"
+                                     Width="300"
+                                     Height="75"
+                                     SelectionMode="Multiple" />
+                            <StackPanel Spacing="4">
+                                <Button Content="Сохранить" Click="SaveBook_Click" />
+                                <Button Content="Очистить" Click="ClearBook_Click" />
+                                <Button Content="Удалить" Click="DeleteBook_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                    <ListBox x:Name="BooksList"
+                             Grid.Row="1"
+                             Margin="0,6,0,0"
+                             SelectionChanged="BooksList_SelectionChanged"
+                             ScrollViewer.HorizontalScrollBarVisibility="Auto" />
+                </Grid>
+            </TabItem>
+            <TabItem Header="Читатели">
+                <Grid Margin="8" RowDefinitions="Auto,*">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBox x:Name="ReaderNameBox" Width="300" PlaceholderText="ФИО" />
+                        <TextBox x:Name="ReaderPhoneBox" Width="200" PlaceholderText="Телефон" />
+                        <Button Content="Сохранить" Click="SaveReader_Click" />
+                        <Button Content="Очистить" Click="ClearReader_Click" />
+                        <Button Content="Удалить" Click="DeleteReader_Click" />
+                    </StackPanel>
+                    <ListBox x:Name="ReadersList"
+                             Grid.Row="1"
+                             Margin="0,6,0,0"
+                             SelectionChanged="ReadersList_SelectionChanged"
+                             ScrollViewer.HorizontalScrollBarVisibility="Auto" />
+                </Grid>
+            </TabItem>
+            <TabItem Header="Выдачи">
+                <Grid Margin="8" RowDefinitions="Auto,Auto,*,Auto">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="Фильтр:" VerticalAlignment="Center" />
+                        <ComboBox x:Name="LoanFilter"
+                                  Width="150"
+                                  SelectionChanged="LoanFilter_SelectionChanged" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1"
+                                Orientation="Horizontal"
+                                Spacing="6"
+                                Margin="0,6,0,0">
+                        <TextBlock Text="Книга:" VerticalAlignment="Center" />
+                        <ComboBox x:Name="LoanBookBox" Width="200" />
+                        <TextBlock Text="Читатель:" VerticalAlignment="Center" />
+                        <ComboBox x:Name="LoanReaderBox" Width="200" />
+                        <TextBlock Text="Сотрудник:" VerticalAlignment="Center" />
+                        <ComboBox x:Name="LoanEmployeeBox" Width="160" />
+                        <Button Content="Выдать" Click="IssueLoan_Click" />
+                    </StackPanel>
+                    <ListBox x:Name="LoansList"
+                             Grid.Row="2"
+                             Margin="0,6,0,0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Auto" />
+                    <Button Grid.Row="3"
+                            Content="Вернуть выбранную"
+                            Click="ReturnLoan_Click"
+                            HorizontalAlignment="Left"
+                            Margin="0,6,0,0" />
+                </Grid>
+            </TabItem>
+        </TabControl>
+        <TextBlock x:Name="StatusText"
+                   Grid.Row="1"
+                   Margin="0,6,0,0"
+                   Foreground="#b91c1c"
+                   TextWrapping="Wrap" />
+    </Grid>
+</Window>

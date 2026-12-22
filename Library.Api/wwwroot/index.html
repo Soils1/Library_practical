@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Библиотека</title>
+    <style>
+        body { margin: 16px auto; max-width: 1100px; font-family: sans-serif; }
+        table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; }
+        th, td { border: 1px solid #bbb; padding: 4px 6px; text-align: left; vertical-align: top; }
+        .form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin: 8px 0 16px; }
+        .form label { display: flex; flex-direction: column; gap: 2px; }
+        select[multiple] { min-width: 240px; height: 72px; }
+        #error { color: #b00; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+<h1>Библиотека</h1>
+<p id="error"></p>
+
+<h2>Книги</h2>
+<table>
+    <thead>
+    <tr>
+        <th>Название</th>
+        <th>Авторы</th>
+        <th>Жанр</th>
+        <th>Издательство</th>
+        <th>Год</th>
+        <th>Доступно</th>
+        <th></th>
+    </tr>
+    </thead>
+    <tbody id="books-body"></tbody>
+</table>
+<form id="book-form" class="form">
+    <label>Название <input id="book-title"></label>
+    <label>Жанр <select id="book-genre"></select></label>
+    <label>Издательство <select id="book-publisher"></select></label>
+    <label>Год <input id="book-year" type="number"></label>
+    <label>Экземпляров <input id="book-copies" type="number" min="0" value="1"></label>
+    <label>Авторы <select id="book-authors" multiple size="3"></select></label>
+    <button type="submit" id="book-save">Добавить</button>
+    <button type="button" id="book-clear">Очистить</button>
+</form>
+
+<h2>Читатели</h2>
+<table>
+    <thead><tr><th>ФИО</th><th>Телефон</th><th></th></tr></thead>
+    <tbody id="readers-body"></tbody>
+</table>
+<form id="reader-form" class="form">
+    <label>ФИО <input id="reader-name"></label>
+    <label>Телефон <input id="reader-phone"></label>
+    <button type="submit" id="reader-save">Добавить</button>
+    <button type="button" id="reader-clear">Очистить</button>
+</form>
+
+<h2>Выдачи</h2>
+<div class="form">
+    <label>Фильтр
+        <select id="loan-filter">
+            <option value="">Все</option>
+            <option value="Active">На руках</option>
+            <option value="Overdue">Просрочена</option>
+            <option value="Returned">Возвращена</option>
+        </select>
+    </label>
+</div>
+<div class="form">
+    <label>Книга <select id="loan-book"></select></label>
+    <label>Читатель <select id="loan-reader"></select></label>
+    <label>Сотрудник <select id="loan-employee"></select></label>
+    <button type="button" id="issue">Выдать</button>
+</div>
+<table>
+    <thead>
+    <tr>
+        <th>Книга</th>
+        <th>Читатель</th>
+        <th>Сотрудник</th>
+        <th>Выдана</th>
+        <th>Срок</th>
+        <th>Статус</th>
+        <th></th>
+    </tr>
+    </thead>
+    <tbody id="loans-body"></tbody>
+</table>
+
+<script>
+    let books = [];
+    let readers = [];
+    let loans = [];
+    let reference = { authors: [], genres: [], publishers: [], employees: [] };
+    let editingBookId = null;
+    let editingReaderId = null;
+
+    const $ = id => document.getElementById(id);
+    const esc = text => String(text ?? '').replace(/[&<>"]/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'
+    }[ch]));
+    const date = value => value ? new Date(value).toLocaleDateString('ru-RU') : '—';
+    const status = value => ({ Active: 'На руках', Overdue: 'Просрочена', Returned: 'Возвращена' }[value] || value);
+
+    async function request(path, method = 'GET', body) {
+        const response = await fetch(path, {
+            method,
+            headers: body ? { 'Content-Type': 'application/json' } : {},
+            body: body ? JSON.stringify(body) : undefined
+        });
+
+        if (!response.ok) {
+            const data = await response.json().catch(() => ({}));
+            throw new Error(data.message || 'Ошибка запроса.');
+        }
+
+        const text = await response.text();
+        return text ? JSON.parse(text) : null;
+    }
+
+    function fillSelect(id, items, placeholder = '') {
+        $(id).innerHTML = (placeholder ? `<option value="">${esc(placeholder)}</option>` : '') +
+            items.map(item => `<option value="${item.id}">${esc(item.name)}</option>`).join('');
+    }
+
+    function fillReference() {
+        fillSelect('book-genre', reference.genres, 'Жанр');
+        fillSelect('book-publisher', reference.publishers, 'Издательство');
+        fillSelect('book-authors', reference.authors);
+        fillSelect('loan-book', books.map(book => ({
+            id: book.id,
+            name: `${book.title} (${book.availableCopies}/${book.totalCopies})`
+        })), 'Книга');
+        fillSelect('loan-reader', readers.map(reader => ({ id: reader.id, name: reader.fullName })), 'Читатель');
+        fillSelect('loan-employee', reference.employees, 'Сотрудник');
+    }
+
+    async function load() {
+        try {
+            const [bookData, readerData, loanData, referenceData] = await Promise.all([
+                request('/api/books'),
+                request('/api/readers'),
+                request('/api/loans'),
+                request('/api/reference')
+            ]);
+
+            books = bookData;
+            readers = readerData;
+            loans = loanData;
+            reference = referenceData;
+
+            fillReference();
+            renderBooks();
+            renderReaders();
+            renderLoans();
+            clearBookForm();
+            clearReaderForm();
+            $('error').textContent = '';
+        } catch (error) {
+            $('error').textContent = error.message;
+        }
+    }
+
+    function renderBooks() {
+        $('books-body').innerHTML = books.map(book => `
+            <tr>
+                <td>${esc(book.title)}</td>
+                <td>${book.authors.map(author => esc(author.name)).join(', ')}</td>
+                <td>${esc(book.genreName)}</td>
+                <td>${esc(book.publisherName)}</td>
+                <td>${book.publishYear ?? '—'}</td>
+                <td>${book.availableCopies} / ${book.totalCopies}</td>
+                <td>
+                    <button type="button" onclick="editBook(${book.id})">Изменить</button>
+                    <button type="button" onclick="deleteBook(${book.id})">Удалить</button>
+                </td>
+            </tr>`).join('');
+    }
+
+    function renderReaders() {
+        $('readers-body').innerHTML = readers.map(reader => `
+            <tr>
+                <td>${esc(reader.fullName)}</td>
+                <td>${esc(reader.phone || '—')}</td>
+                <td>
+                    <button type="button" onclick="editReader(${reader.id})">Изменить</button>
+                    <button type="button" onclick="deleteReader(${reader.id})">Удалить</button>
+                </td>
+            </tr>`).join('');
+    }
+
+    function renderLoans() {
+        const filter = $('loan-filter').value;
+        const visible = filter ? loans.filter(loan => loan.status === filter) : loans;
+
+        $('loans-body').innerHTML = visible.map(loan => `
+            <tr>
+                <td>${esc(loan.bookTitle)}</td>
+                <td>${esc(loan.readerName)}</td>
+                <td>${esc(loan.employeeName)}</td>
+                <td>${date(loan.issuedAt)}</td>
+                <td>${date(loan.dueAt)}</td>
+                <td>${status(loan.status)}</td>
+                <td>${loan.returnedAt ? '' : `<button type="button" onclick="returnLoan(${loan.id})">Вернуть</button>`}</td>
+            </tr>`).join('');
+    }
+
+    function editBook(id) {
+        const book = books.find(item => item.id === id);
+        if (!book) return;
+
+        editingBookId = id;
+        $('book-title').value = book.title;
+        $('book-genre').value = book.genreId;
+        $('book-publisher').value = book.publisherId;
+        $('book-year').value = book.publishYear ?? '';
+        $('book-copies').value = book.totalCopies;
+
+        const selected = new Set(book.authors.map(author => author.id));
+        [...$('book-authors').options].forEach(option => {
+            option.selected = selected.has(Number(option.value));
+        });
+
+        $('book-save').textContent = 'Сохранить';
+    }
+
+    function clearBookForm() {
+        editingBookId = null;
+        $('book-form').reset();
+        $('book-copies').value = '1';
+        [...$('book-authors').options].forEach(option => option.selected = false);
+        $('book-save').textContent = 'Добавить';
+    }
+
+    async function saveBook(event) {
+        event.preventDefault();
+
+        const payload = {
+            title: $('book-title').value,
+            authorIds: [...$('book-authors').selectedOptions].map(option => Number(option.value)),
+            genreId: Number($('book-genre').value),
+            publisherId: Number($('book-publisher').value),
+            publishYear: $('book-year').value ? Number($('book-year').value) : null,
+            totalCopies: Number($('book-copies').value)
+        };
+
+        try {
+            if (editingBookId) {
+                await request(`/api/books/${editingBookId}`, 'PUT', payload);
+            } else {
+                await request('/api/books', 'POST', payload);
+            }
+            await load();
+        } catch (error) {
+            $('error').textContent = error.message;
+        }
+    }
+
+    async function deleteBook(id) {
+        if (!confirm('Удалить книгу?')) return;
+
+        try {
+            await request(`/api/books/${id}`, 'DELETE');
+            await load();
+        } catch (error) {
+            $('error').textContent = error.message;
+        }
+    }
+
+    function editReader(id) {
+        const reader = readers.find(item => item.id === id);
+        if (!reader) return;
+
+        editingReaderId = id;
+        $('reader-name').value = reader.fullName;
+        $('reader-phone').value = reader.phone ?? '';
+        $('reader-save').textContent = 'Сохранить';
+    }
+
+    function clearReaderForm() {
+        editingReaderId = null;
+        $('reader-form').reset();
+        $('reader-save').textContent = 'Добавить';
+    }
+
+    async function saveReader(event) {
+        event.preventDefault();
+
+        try {
+            const payload = {
+                fullName: $('reader-name').value,
+                phone: $('reader-phone').value || null
+            };
+
+            if (editingReaderId) {
+                await request(`/api/readers/${editingReaderId}`, 'PUT', payload);
+            } else {
+                await request('/api/readers', 'POST', payload);
+            }
+            await load();
+        } catch (error) {
+            $('error').textContent = error.message;
+        }
+    }
+
+    async function deleteReader(id) {
+        if (!confirm('Удалить читателя?')) return;
+
+        try {
+            await request(`/api/readers/${id}`, 'DELETE');
+            await load();
+        } catch (error) {
+            $('error').textContent = error.message;
+        }
+    }
+
+    async function issue() {
+        const bookId = Number($('loan-book').value);
+        const readerId = Number($('loan-reader').value);
+        const employeeId = Number($('loan-employee').value);
+
+        if (!bookId || !readerId || !employeeId) {
+            $('error').textContent = 'Выберите книгу, читателя и сотрудника.';
+            return;
+        }
+
+        try {
+            await request('/api/loans', 'POST', { bookId, readerId, employeeId });
+            await load();
+        } catch (error) {
+            $('error').textContent = error.message;
+        }
+    }
+
+    async function returnLoan(id) {
+        try {
+            await request(`/api/loans/${id}/return`, 'POST');
+            await load();
+        } catch (error) {
+            $('error').textContent = error.message;
+        }
+    }
+
+    $('book-form').addEventListener('submit', saveBook);
+    $('book-clear').addEventListener('click', clearBookForm);
+    $('reader-form').addEventListener('submit', saveReader);
+    $('reader-clear').addEventListener('click', clearReaderForm);
+    $('loan-filter').addEventListener('change', renderLoans);
+    $('issue').addEventListener('click', issue);
+    load();
+</script>
+</body>
+</html>

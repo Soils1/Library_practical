@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Library.Api/Library.Api.csproj" />
+  <Project Path="Library.Desktop/Library.Desktop.csproj" />
+</Solution>

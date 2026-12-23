@@ -81,6 +81,31 @@ namespace Library.Api.Migrations
                     b.ToTable("BookAuthors", (string)null);
                 });
 
+            modelBuilder.Entity("Library.Api.Entities.CartItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("BookId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookId");
+
+                    b.HasIndex("UserId", "BookId")
+                        .IsUnique();
+
+                    b.ToTable("CartItems");
+                });
+
             modelBuilder.Entity("Library.Api.Entities.Employee", b =>
                 {
                     b.Property<int>("Id")
@@ -146,6 +171,64 @@ namespace Library.Api.Migrations
                     b.ToTable("Loans");
                 });
 
+            modelBuilder.Entity("Library.Api.Entities.Order", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Comment")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("ReaderId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReaderId");
+
+                    b.HasIndex("UserId", "Status");
+
+                    b.ToTable("Orders");
+                });
+
+            modelBuilder.Entity("Library.Api.Entities.OrderItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("BookId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookId");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("OrderItems");
+                });
+
             modelBuilder.Entity("Library.Api.Entities.Publisher", b =>
                 {
                     b.Property<int>("Id")
@@ -177,6 +260,80 @@ namespace Library.Api.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Readers");
+                });
+
+            modelBuilder.Entity("Library.Api.Entities.User", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Login")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PasswordSalt")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("ReaderId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Login")
+                        .IsUnique();
+
+                    b.HasIndex("ReaderId");
+
+                    b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("Library.Api.Entities.UserSession", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserSessions");
                 });
 
             modelBuilder.Entity("Library.Api.Entities.Book", b =>
@@ -217,6 +374,25 @@ namespace Library.Api.Migrations
                     b.Navigation("Book");
                 });
 
+            modelBuilder.Entity("Library.Api.Entities.CartItem", b =>
+                {
+                    b.HasOne("Library.Api.Entities.Book", "Book")
+                        .WithMany("CartItems")
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Library.Api.Entities.User", "User")
+                        .WithMany("CartItems")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Book");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Library.Api.Entities.Loan", b =>
                 {
                     b.HasOne("Library.Api.Entities.Book", "Book")
@@ -244,6 +420,64 @@ namespace Library.Api.Migrations
                     b.Navigation("Reader");
                 });
 
+            modelBuilder.Entity("Library.Api.Entities.Order", b =>
+                {
+                    b.HasOne("Library.Api.Entities.Reader", "Reader")
+                        .WithMany("Orders")
+                        .HasForeignKey("ReaderId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Library.Api.Entities.User", "User")
+                        .WithMany("Orders")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Reader");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Library.Api.Entities.OrderItem", b =>
+                {
+                    b.HasOne("Library.Api.Entities.Book", "Book")
+                        .WithMany("OrderItems")
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Library.Api.Entities.Order", "Order")
+                        .WithMany("Items")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Book");
+
+                    b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("Library.Api.Entities.User", b =>
+                {
+                    b.HasOne("Library.Api.Entities.Reader", "Reader")
+                        .WithMany()
+                        .HasForeignKey("ReaderId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Reader");
+                });
+
+            modelBuilder.Entity("Library.Api.Entities.UserSession", b =>
+                {
+                    b.HasOne("Library.Api.Entities.User", "User")
+                        .WithMany("Sessions")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Library.Api.Entities.Author", b =>
                 {
                     b.Navigation("BookAuthors");
@@ -253,7 +487,11 @@ namespace Library.Api.Migrations
                 {
                     b.Navigation("BookAuthors");
 
+                    b.Navigation("CartItems");
+
                     b.Navigation("Loans");
+
+                    b.Navigation("OrderItems");
                 });
 
             modelBuilder.Entity("Library.Api.Entities.Employee", b =>
@@ -266,6 +504,11 @@ namespace Library.Api.Migrations
                     b.Navigation("Books");
                 });
 
+            modelBuilder.Entity("Library.Api.Entities.Order", b =>
+                {
+                    b.Navigation("Items");
+                });
+
             modelBuilder.Entity("Library.Api.Entities.Publisher", b =>
                 {
                     b.Navigation("Books");
@@ -274,6 +517,17 @@ namespace Library.Api.Migrations
             modelBuilder.Entity("Library.Api.Entities.Reader", b =>
                 {
                     b.Navigation("Loans");
+
+                    b.Navigation("Orders");
+                });
+
+            modelBuilder.Entity("Library.Api.Entities.User", b =>
+                {
+                    b.Navigation("CartItems");
+
+                    b.Navigation("Orders");
+
+                    b.Navigation("Sessions");
                 });
 #pragma warning restore 612, 618
         }

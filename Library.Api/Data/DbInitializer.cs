@@ -1,4 +1,5 @@
 using Library.Api.Entities;
+using Library.Api.Security;
 
 namespace Library.Api.Data;
 
@@ -6,11 +7,19 @@ public static class DbInitializer
 {
     public static void Seed(AppDbContext db)
     {
-        if (db.Employees.Any())
+        if (!db.Employees.Any())
         {
-            return;
+            SeedCatalog(db);
         }
 
+        if (!db.Users.Any())
+        {
+            SeedUsers(db);
+        }
+    }
+
+    private static void SeedCatalog(AppDbContext db)
+    {
         // Данные соответствуют строкам журнала из раздела 5 ТЗ.
         var employees = new[]
         {
@@ -170,5 +179,37 @@ public static class DbInitializer
             });
 
         db.SaveChanges();
+    }
+
+    private static void SeedUsers(AppDbContext db)
+    {
+        var reader = db.Readers.OrderBy(item => item.Id).FirstOrDefault();
+
+        db.Users.AddRange(
+            CreateUser("admin", "admin123", "Администратор библиотеки", Roles.Admin, null),
+            CreateUser("manager", "manager123", "Менеджер библиотеки", Roles.Manager, null),
+            CreateUser(
+                "reader",
+                "reader123",
+                reader?.FullName ?? "Читатель",
+                Roles.Reader,
+                reader?.Id));
+
+        db.SaveChanges();
+    }
+
+    private static User CreateUser(string login, string password, string fullName, string role, int? readerId)
+    {
+        var hash = PasswordHasher.Hash(password);
+
+        return new User
+        {
+            Login = login,
+            PasswordHash = hash.Hash,
+            PasswordSalt = hash.Salt,
+            FullName = fullName,
+            Role = role,
+            ReaderId = readerId
+        };
     }
 }

@@ -9,4 +9,6 @@ public class Reader
     public string? Phone { get; set; }
 
     public List<Loan> Loans { get; set; } = [];
+
+    public List<Order> Orders { get; set; } = [];
 }

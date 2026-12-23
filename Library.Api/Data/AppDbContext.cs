@@ -25,6 +25,16 @@ public class AppDbContext : DbContext
 
     public DbSet<Loan> Loans => Set<Loan>();
 
+    public DbSet<User> Users => Set<User>();
+
+    public DbSet<UserSession> UserSessions => Set<UserSession>();
+
+    public DbSet<CartItem> CartItems => Set<CartItem>();
+
+    public DbSet<Order> Orders => Set<Order>();
+
+    public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -75,6 +85,69 @@ public class AppDbContext : DbContext
             .HasOne(loan => loan.Employee)
             .WithMany(employee => employee.Loans)
             .HasForeignKey(loan => loan.EmployeeId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<User>()
+            .HasIndex(user => user.Login)
+            .IsUnique();
+
+        modelBuilder.Entity<User>()
+            .HasOne(user => user.Reader)
+            .WithMany()
+            .HasForeignKey(user => user.ReaderId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<UserSession>()
+            .HasIndex(session => session.Token)
+            .IsUnique();
+
+        modelBuilder.Entity<UserSession>()
+            .HasOne(session => session.User)
+            .WithMany(user => user.Sessions)
+            .HasForeignKey(session => session.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<CartItem>()
+            .HasIndex(item => new { item.UserId, item.BookId })
+            .IsUnique();
+
+        modelBuilder.Entity<CartItem>()
+            .HasOne(item => item.User)
+            .WithMany(user => user.CartItems)
+            .HasForeignKey(item => item.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<CartItem>()
+            .HasOne(item => item.Book)
+            .WithMany(book => book.CartItems)
+            .HasForeignKey(item => item.BookId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Order>()
+            .HasOne(order => order.User)
+            .WithMany(user => user.Orders)
+            .HasForeignKey(order => order.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Order>()
+            .HasOne(order => order.Reader)
+            .WithMany(reader => reader.Orders)
+            .HasForeignKey(order => order.ReaderId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<Order>()
+            .HasIndex(order => new { order.UserId, order.Status });
+
+        modelBuilder.Entity<OrderItem>()
+            .HasOne(item => item.Order)
+            .WithMany(order => order.Items)
+            .HasForeignKey(item => item.OrderId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<OrderItem>()
+            .HasOne(item => item.Book)
+            .WithMany(book => book.OrderItems)
+            .HasForeignKey(item => item.BookId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

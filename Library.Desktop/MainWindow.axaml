@@ -2,14 +2,103 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="Library.Desktop.MainWindow"
         Title="Библиотека"
-        Width="1050"
-        Height="700"
-        MinWidth="900"
-        MinHeight="600"
+        Width="1200"
+        Height="760"
+        MinWidth="950"
+        MinHeight="620"
         WindowStartupLocation="CenterScreen">
-    <Grid Margin="10" RowDefinitions="*,Auto">
-        <TabControl>
-            <TabItem Header="Книги">
+    <Grid Margin="10" RowDefinitions="Auto,*,Auto">
+        <DockPanel Margin="0,0,0,8">
+            <Button DockPanel.Dock="Right"
+                    Content="Выйти"
+                    Click="Logout_Click" />
+            <TextBlock x:Name="UserText"
+                       VerticalAlignment="Center"
+                       FontWeight="SemiBold" />
+        </DockPanel>
+
+        <TabControl x:Name="Tabs" Grid.Row="1">
+            <TabItem x:Name="CatalogTab" Header="Каталог">
+                <Grid Margin="8" RowDefinitions="Auto,*,Auto">
+                    <StackPanel Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBox x:Name="CatalogSearchBox"
+                                     Width="190"
+                                     PlaceholderText="Поиск по каталогу" />
+                            <TextBlock Text="Жанр:" VerticalAlignment="Center" />
+                            <ComboBox x:Name="CatalogGenreBox" Width="130" />
+                            <CheckBox x:Name="CatalogAvailableOnly"
+                                      Content="Только в наличии"
+                                      VerticalAlignment="Center" />
+                            <ComboBox x:Name="CatalogSortBox" Width="145" />
+                            <ComboBox x:Name="CatalogDirectionBox" Width="155" />
+                            <Button Content="Найти" Click="CatalogFind_Click" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="Количество:" VerticalAlignment="Center" />
+                            <TextBox x:Name="CatalogQuantityBox" Width="60" Text="1" />
+                            <Button Content="В корзину" Click="AddToCart_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                    <ListBox x:Name="CatalogList"
+                             Grid.Row="1"
+                             Margin="0,6,0,0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Auto" />
+                    <TextBlock x:Name="CatalogHint"
+                               Grid.Row="2"
+                               Margin="0,6,0,0"
+                               Foreground="#64748b"
+                               TextWrapping="Wrap" />
+                </Grid>
+            </TabItem>
+
+            <TabItem x:Name="CartTab" Header="Корзина">
+                <Grid Margin="8" RowDefinitions="*,Auto">
+                    <ListBox x:Name="CartList"
+                             SelectionChanged="CartList_SelectionChanged"
+                             ScrollViewer.HorizontalScrollBarVisibility="Auto" />
+                    <StackPanel Grid.Row="1" Spacing="6" Margin="0,6,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="Количество:" VerticalAlignment="Center" />
+                            <TextBox x:Name="CartQuantityBox" Width="70" />
+                            <Button Content="Изменить" Click="UpdateCart_Click" />
+                            <Button Content="Удалить" Click="RemoveCart_Click" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBox x:Name="CheckoutCommentBox"
+                                     Width="420"
+                                     PlaceholderText="Комментарий к заказу" />
+                            <Button Content="Оформить заказ" Click="Checkout_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
+            <TabItem x:Name="OrdersTab" Header="Заказы">
+                <Grid Margin="8" RowDefinitions="*,Auto">
+                    <ListBox x:Name="OrdersList"
+                             SelectionChanged="OrdersList_SelectionChanged"
+                             ScrollViewer.HorizontalScrollBarVisibility="Auto" />
+                    <StackPanel Grid.Row="1" Spacing="6" Margin="0,6,0,0">
+                        <StackPanel x:Name="OrderStaffPanel"
+                                    Orientation="Horizontal"
+                                    Spacing="6">
+                            <TextBlock Text="Статус:" VerticalAlignment="Center" />
+                            <ComboBox x:Name="OrderStatusBox" Width="160" />
+                            <TextBox x:Name="OrderCommentBox"
+                                     Width="340"
+                                     PlaceholderText="Комментарий" />
+                            <Button Content="Сохранить" Click="SaveOrder_Click" />
+                        </StackPanel>
+                        <Button x:Name="CancelOrderButton"
+                                Content="Отменить заказ"
+                                Click="CancelOrder_Click"
+                                HorizontalAlignment="Left" />
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
+            <TabItem x:Name="BooksTab" Header="Книги">
                 <Grid Margin="8" RowDefinitions="Auto,*">
                     <StackPanel Spacing="4">
                         <StackPanel Orientation="Horizontal" Spacing="6">
@@ -43,7 +132,8 @@
                              ScrollViewer.HorizontalScrollBarVisibility="Auto" />
                 </Grid>
             </TabItem>
-            <TabItem Header="Читатели">
+
+            <TabItem x:Name="ReadersTab" Header="Читатели">
                 <Grid Margin="8" RowDefinitions="Auto,*">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <TextBox x:Name="ReaderNameBox" Width="300" PlaceholderText="ФИО" />
@@ -59,7 +149,8 @@
                              ScrollViewer.HorizontalScrollBarVisibility="Auto" />
                 </Grid>
             </TabItem>
-            <TabItem Header="Выдачи">
+
+            <TabItem x:Name="LoansTab" Header="Выдачи">
                 <Grid Margin="8" RowDefinitions="Auto,Auto,*,Auto">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <TextBlock Text="Фильтр:" VerticalAlignment="Center" />
@@ -91,7 +182,8 @@
                 </Grid>
             </TabItem>
         </TabControl>
-        <DockPanel Grid.Row="1" Margin="0,6,0,0">
+
+        <DockPanel Grid.Row="2" Margin="0,6,0,0">
             <Button DockPanel.Dock="Right"
                     Content="Обновить"
                     Click="Refresh_Click" />

@@ -23,4 +23,8 @@ public class Book
     public List<BookAuthor> BookAuthors { get; set; } = [];
 
     public List<Loan> Loans { get; set; } = [];
+
+    public List<CartItem> CartItems { get; set; } = [];
+
+    public List<OrderItem> OrderItems { get; set; } = [];
 }

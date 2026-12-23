@@ -1,0 +1,41 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Library.Desktop.LoginWindow"
+        Title="Вход — Библиотека"
+        Width="420"
+        Height="390"
+        MinWidth="380"
+        MinHeight="360"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="28">
+        <StackPanel Spacing="10">
+            <TextBlock Text="Библиотека"
+                       FontSize="26"
+                       FontWeight="SemiBold" />
+            <TextBlock Text="Вход в систему учёта библиотечного фонда"
+                       Foreground="#64748b"
+                       TextWrapping="Wrap" />
+
+            <TextBlock Text="Логин" Margin="0,10,0,0" />
+            <TextBox x:Name="LoginBox" PlaceholderText="Например, admin" />
+
+            <TextBlock Text="Пароль" />
+            <TextBox x:Name="PasswordBox" PasswordChar="•" PlaceholderText="Пароль" />
+
+            <Button Content="Войти"
+                    Click="Login_Click"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Margin="0,8,0,0" />
+
+            <TextBlock x:Name="ErrorText"
+                       Foreground="#b91c1c"
+                       TextWrapping="Wrap" />
+
+            <TextBlock Text="Демо-доступ: admin / admin123, manager / manager123, reader / reader123"
+                       Foreground="#64748b"
+                       FontSize="12"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+    </Grid>
+</Window>

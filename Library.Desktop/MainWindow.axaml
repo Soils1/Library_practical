@@ -22,7 +22,9 @@
                             <TextBox x:Name="BookCopiesBox" Width="60" PlaceholderText="Экз." />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <TextBlock Text="Авторы:" VerticalAlignment="Center" />
+                            <TextBlock Text="Авторы:"
+                                       VerticalAlignment="Top"
+                                       Margin="0,8,0,0" />
                             <ListBox x:Name="BookAuthorsList"
                                      Width="300"
                                      Height="75"
@@ -89,10 +91,15 @@
                 </Grid>
             </TabItem>
         </TabControl>
-        <TextBlock x:Name="StatusText"
-                   Grid.Row="1"
-                   Margin="0,6,0,0"
-                   Foreground="#b91c1c"
-                   TextWrapping="Wrap" />
+        <DockPanel Grid.Row="1" Margin="0,6,0,0">
+            <Button DockPanel.Dock="Right"
+                    Content="Обновить"
+                    Click="Refresh_Click" />
+            <TextBlock x:Name="StatusText"
+                       Margin="0,0,8,0"
+                       Foreground="#b91c1c"
+                       TextWrapping="Wrap"
+                       VerticalAlignment="Center" />
+        </DockPanel>
     </Grid>
 </Window>

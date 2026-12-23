@@ -7,6 +7,9 @@ namespace Library.Desktop;
 
 public partial class MainWindow : Window
 {
+    private const string ApiUnavailableMessage =
+        "Нет связи с API. Запустите Library.Api на http://localhost:5000 и нажмите «Обновить».";
+
     private readonly HttpClient _http = new()
     {
         BaseAddress = new Uri("http://localhost:5000")
@@ -58,10 +61,23 @@ public partial class MainWindow : Window
             ResetReaderForm();
             StatusText.Text = string.Empty;
         }
+        catch (HttpRequestException)
+        {
+            StatusText.Text = ApiUnavailableMessage;
+        }
+        catch (TaskCanceledException)
+        {
+            StatusText.Text = ApiUnavailableMessage;
+        }
         catch (Exception exception)
         {
             StatusText.Text = exception.Message;
         }
+    }
+
+    private async void Refresh_Click(object? sender, RoutedEventArgs e)
+    {
+        await LoadDataAsync();
     }
 
     private void RenderLoans()
@@ -308,6 +324,14 @@ public partial class MainWindow : Window
             }
 
             await LoadDataAsync();
+        }
+        catch (HttpRequestException)
+        {
+            StatusText.Text = ApiUnavailableMessage;
+        }
+        catch (TaskCanceledException)
+        {
+            StatusText.Text = ApiUnavailableMessage;
         }
         catch (Exception exception)
         {
